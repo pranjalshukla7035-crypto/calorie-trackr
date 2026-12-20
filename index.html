@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>Calorie & Protein Tracker</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card-border: #334155;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --primary: #38bdf8;
+  --primary-glow: rgba(56, 189, 248, 0.2);
+  --success: #34d399;
+  --danger: #f87171;
+  --accent: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; }
+.container { max-width: 600px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 20px; }
+h1 { font-size: 1.5rem; color: var(--primary); }
+p.subtitle { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.card-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-box { background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; text-align: center; }
+.stat-val { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+.stat-val.protein { color: var(--accent); }
+.stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.form-group { margin-bottom: 10px; }
+label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; color: var(--text); font-size: 0.9rem; }
+input:focus { outline: none; border-color: var(--primary); }
+button.btn-primary { width: 100%; padding: 12px; background: var(--primary); color: #0f172a; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; margin-top: 6px; }
+button.btn-primary:active { opacity: 0.8; }
+.log-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--card-border); font-size: 0.85rem; }
+.log-item:last-child { border-bottom: none; }
+.log-details { color: var(--text-muted); font-size: 0.75rem; margin-top: 2px; }
+.btn-del { background: transparent; border: none; color: var(--danger); cursor: pointer; padding: 4px 8px; font-size: 0.8rem; }
+.brief-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; font-size: 0.85rem; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: var(--primary-glow); color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Calorie & Protein Tracker</h1>
+    <p class="subtitle">Daily logging & weekly health summary</p>
+  </header>
+
+  <!-- Today's Stats -->
+  <div class="card">
+    <div class="card-title">
+      <span>Today's Total</span>
+      <span class="badge" id="todayDate"></span>
+    </div>
+    <div class="grid-2">
+      <div class="stat-box">
+        <div class="stat-val" id="todayCalories">0</div>
+        <div class="stat-label">Calories (kcal)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val protein" id="todayProtein">0g</div>
+        <div class="stat-label">Protein (g)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Brief -->
+  <div class="card">
+    <div class="card-title">
+      <span>Weekly Brief (Last 7 Days)</span>
+      <span class="badge">Summary</span>
+    </div>
+    <div class="grid-2" style="margin-bottom: 12px;">
+      <div class="stat-box">
+        <div class="stat-val" id="weekAvgCalories">0</div>
+        <div class="stat-label">Daily Avg Calories</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val protein" id="weekAvgProtein">0g</div>
+        <div class="stat-label">Daily Avg Protein</div>
+      </div>
+    </div>
+    <div id="weeklyDayList"></div>
+  </div>
+
+  <!-- Log Entry Form -->
+  <div class="card">
+    <div class="card-title">Add Food Entry</div>
+    <form id="foodForm">
+      <div class="form-group">
+        <label for="foodDate">Date</label>
+        <input type="date" id="foodDate" required>
+      </div>
+      <div class="form-group">
+        <label for="foodName">Food Name</label>
+        <input type="text" id="foodName" placeholder="e.g., Grilled Chicken & Rice" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="calories">Calories (kcal)</label>
+          <input type="number" id="calories" min="0" placeholder="e.g., 450" required>
+        </div>
+        <div class="form-group">
+          <label for="protein">Protein (g)</label>
+          <input type="number" id="protein" min="0" step="0.1" placeholder="e.g., 38" required>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Add Entry</button>
+    </form>
+  </div>
+
+  <!-- Logged Foods -->
+  <div class="card">
+    <div class="card-title">Entries for Selected Date</div>
+    <div id="logList">No entries logged for this date.</div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'calorie_protein_tracker_data';
+
+function getTodayString() {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function loadData() {
+  const data = localStorage.getItem(STORAGE_KEY);
+  return data ? JSON.parse(data) : [];
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+const foodForm = document.getElementById('foodForm');
+const foodDateInput = document.getElementById('foodDate');
+const foodNameInput = document.getElementById('foodName');
+const caloriesInput = document.getElementById('calories');
+const proteinInput = document.getElementById('protein');
+
+foodDateInput.value = getTodayString();
+document.getElementById('todayDate').innerText = getTodayString();
+
+function render() {
+  const data = loadData();
+  const selectedDate = foodDateInput.value || getTodayString();
+  const todayStr = getTodayString();
+
+  // Today Totals
+  const todayLogs = data.filter(item => item.date === todayStr);
+  const todayCal = todayLogs.reduce((acc, cur) => acc + (Number(cur.calories) || 0), 0);
+  const todayProt = todayLogs.reduce((acc, cur) => acc + (Number(cur.protein) || 0), 0);
+  document.getElementById('todayCalories').innerText = todayCal;
+  document.getElementById('todayProtein').innerText = todayProt.toFixed(1) + 'g';
+
+  // Last 7 Days (Weekly Brief)
+  const now = new Date();
+  const last7Days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date();
+    d.setDate(now.getDate() - i);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    last7Days.push(`${y}-${m}-${day}`);
+  }
+
+  let totalWeekCal = 0;
+  let totalWeekProt = 0;
+  const weekListEl = document.getElementById('weeklyDayList');
+  weekListEl.innerHTML = '';
+
+  last7Days.forEach(dateStr => {
+    const dayLogs = data.filter(item => item.date === dateStr);
+    const dayCal = dayLogs.reduce((acc, cur) => acc + (Number(cur.calories) || 0), 0);
+    const dayProt = dayLogs.reduce((acc, cur) => acc + (Number(cur.protein) || 0), 0);
+    totalWeekCal += dayCal;
+    totalWeekProt += dayProt;
+
+    const row = document.createElement('div');
+    row.className = 'brief-item';
+    row.innerHTML = `
+      <span style="color: #cbd5e1;">${dateStr === todayStr ? 'Today' : dateStr}</span>
+      <span><strong>${dayCal}</strong> kcal &nbsp;|&nbsp; <strong style="color: var(--accent);">${dayProt.toFixed(1)}g</strong> protein</span>
+    `;
+    weekListEl.appendChild(row);
+  });
+
+  const avgCal = Math.round(totalWeekCal / 7);
+  const avgProt = (totalWeekProt / 7).toFixed(1);
+  document.getElementById('weekAvgCalories').innerText = avgCal;
+  document.getElementById('weekAvgProtein').innerText = avgProt + 'g';
+
+  // Selected Date Entries
+  const selectedLogs = data.filter(item => item.date === selectedDate);
+  const logListEl = document.getElementById('logList');
+  if (selectedLogs.length === 0) {
+    logListEl.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">No entries for this date.</p>';
+  } else {
+    logListEl.innerHTML = '';
+    selectedLogs.forEach((item) => {
+      const el = document.createElement('div');
+      el.className = 'log-item';
+      el.innerHTML = `
+        <div>
+          <div style="font-weight: 600;">${item.name}</div>
+          <div class="log-details">${item.calories} kcal &bull; ${item.protein}g protein</div>
+        </div>
+        <button class="btn-del" onclick="deleteEntry('${item.id}')">Delete</button>
+      `;
+      logListEl.appendChild(el);
+    });
+  }
+}
+
+function deleteEntry(id) {
+  let data = loadData();
+  data = data.filter(item => item.id !== id);
+  saveData(data);
+  render();
+}
+
+foodForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const entry = {
+    id: Date.now().toString(),
+    date: foodDateInput.value,
+    name: foodNameInput.value.trim(),
+    calories: parseFloat(caloriesInput.value) || 0,
+    protein: parseFloat(proteinInput.value) || 0
+  };
+
+  const data = loadData();
+  data.push(entry);
+  saveData(data);
+
+  foodNameInput.value = '';
+  caloriesInput.value = '';
+  proteinInput.value = '';
+  render();
+});
+
+foodDateInput.addEventListener('change', render);
+
+render();
+</script>
+</body>
+</html>
